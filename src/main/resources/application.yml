@@ -1,0 +1,48 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: seckill-system
+
+  datasource:
+    url: jdbc:postgresql://localhost:5433/seckill
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 3000ms
+
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+    listener:
+      simple:
+        # 消费失败重试策略：避免消息丢失，也避免无限重试打爆下游
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1000
+
+seckill:
+  # 每个用户对同一商品的下单去重窗口（秒）
+  user-limit-seconds: 60
+  # 库存预热：应用启动/管理员操作时把DB库存同步进Redis
+  stock-key-prefix: "seckill:stock:"
+  order-queue: "seckill.order.queue"
+  order-exchange: "seckill.order.exchange"
+  order-routing-key: "seckill.order.routingkey"
